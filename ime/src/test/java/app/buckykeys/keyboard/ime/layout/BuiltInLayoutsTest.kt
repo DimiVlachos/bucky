@@ -31,6 +31,82 @@ class BuiltInLayoutsTest {
         }
     }
 
+    private val polishLetters =
+        mapOf(
+            "a" to "ą",
+            "c" to "ć",
+            "e" to "ę",
+            "l" to "ł",
+            "n" to "ń",
+            "o" to "ó",
+            "s" to "ś",
+            "z" to "ż",
+            "x" to "ź",
+        )
+
+    private fun polishChars(id: String): Map<String, KeyDef.Char> =
+        LayoutParser.parse(asset(id))
+            .getOrThrow()
+            .rows
+            .flatMap { it.keys }
+            .mapNotNull { it.def as? KeyDef.Char }
+            .associateBy { it.primary }
+
+    @Test
+    fun `holding a letter on a polish layout offers its polish letter right after the capital`() {
+        listOf(
+                BuiltInLayouts.PC_FULL_PL,
+                BuiltInLayouts.PC_HK_PL,
+                BuiltInLayouts.COMPACT_PL,
+            )
+            .forEach { id ->
+                val chars = polishChars(id)
+                polishLetters.forEach { (letter, polish) ->
+                    val alternates =
+                        chars.getValue(letter).alternates.map { (it as KeyDef.Char).primary }
+                    val afterCapital = alternates.dropWhile { it != letter.uppercase() }.drop(1)
+                    assertEquals("$id $letter", polish, afterCapital.first())
+                }
+            }
+    }
+
+    @Test
+    fun `holding z on a polish layout offers the dot above before the acute`() {
+        listOf(BuiltInLayouts.PC_FULL_PL, BuiltInLayouts.PC_HK_PL, BuiltInLayouts.COMPACT_PL)
+            .forEach { id ->
+                val alternates = polishChars(id).getValue("z").alternates
+                assertEquals(
+                    id,
+                    listOf("Z", "ż", "ź"),
+                    alternates.take(3).map { (it as KeyDef.Char).primary },
+                )
+            }
+    }
+
+    @Test
+    fun `the polish full and classic layouts mark the polish letter as alt gr`() {
+        listOf(BuiltInLayouts.PC_FULL_PL, BuiltInLayouts.PC_HK_PL).forEach { id ->
+            val chars = polishChars(id)
+            polishLetters.forEach { (letter, polish) ->
+                assertEquals("$id $letter", polish, chars.getValue(letter).altGr)
+            }
+        }
+    }
+
+    @Test
+    fun `the polish layouts say polski on the space bar and keep their own id`() {
+        mapOf(
+                BuiltInLayouts.PC_FULL_PL to "pc_full_pl",
+                BuiltInLayouts.PC_HK_PL to "pc_hk_pl",
+                BuiltInLayouts.COMPACT_PL to "compact_pl",
+            )
+            .forEach { (assetId, id) ->
+                val layout = LayoutParser.parse(asset(assetId)).getOrThrow()
+                assertEquals(id, layout.id)
+                assertEquals(id, "Polski", layout.language)
+            }
+    }
+
     @Test
     fun `a layout that parses is used as it is`() {
         val json = asset(BuiltInLayouts.PC_FULL_EN_US).replace("PC Full (US)", "From the asset")
@@ -169,9 +245,11 @@ class BuiltInLayoutsTest {
                 BuiltInLayouts.PC_FULL_EN_US,
                 BuiltInLayouts.PC_FULL_ET,
                 BuiltInLayouts.PC_FULL_FI,
+                BuiltInLayouts.PC_FULL_PL,
                 BuiltInLayouts.PC_HK_EN_US,
                 BuiltInLayouts.PC_HK_ET,
                 BuiltInLayouts.PC_HK_FI,
+                BuiltInLayouts.PC_HK_PL,
             )
             .forEach { id ->
                 LayoutParser.parse(asset(id))

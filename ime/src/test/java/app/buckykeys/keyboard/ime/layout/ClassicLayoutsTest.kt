@@ -14,6 +14,7 @@ class ClassicLayoutsTest {
     private val greek = load(BuiltInLayouts.PC_HK_EL)
     private val estonian = load(BuiltInLayouts.PC_HK_ET)
     private val finnish = load(BuiltInLayouts.PC_HK_FI)
+    private val polish = load(BuiltInLayouts.PC_HK_PL)
     private val fnPage = load(BuiltInLayouts.PC_HK_FN)
 
     private fun Layout.widths(): List<List<Float>> = rows.map { row -> row.keys.map { it.width } }
@@ -44,7 +45,7 @@ class ClassicLayoutsTest {
 
     @Test
     fun `every classic row spans fourteen units`() {
-        listOf(english, greek, estonian, finnish, fnPage).forEach { layout ->
+        listOf(english, greek, estonian, finnish, polish, fnPage).forEach { layout ->
             layout.rows.forEachIndexed { index, row ->
                 assertEquals(
                     "${layout.id} row $index",
@@ -96,7 +97,7 @@ class ClassicLayoutsTest {
 
     @Test
     fun `the classic main layers have no fn variants`() {
-        listOf(english, greek, estonian, finnish).forEach { layout ->
+        listOf(english, greek, estonian, finnish, polish).forEach { layout ->
             assertTrue(layout.id, layout.rows.flatMap { it.keys }.none { it.fn != null })
         }
     }
@@ -121,6 +122,7 @@ class ClassicLayoutsTest {
                 greek to BuiltInLayouts.PC_FULL_EL,
                 estonian to BuiltInLayouts.PC_FULL_ET,
                 finnish to BuiltInLayouts.PC_FULL_FI,
+                polish to BuiltInLayouts.PC_FULL_PL,
             )
             .forEach { (classic, centredId) ->
                 val centred =
@@ -151,9 +153,10 @@ class ClassicLayoutsTest {
                 BuiltInLayouts.PC_FULL_EL,
                 BuiltInLayouts.PC_FULL_ET,
                 BuiltInLayouts.PC_FULL_FI,
+                BuiltInLayouts.PC_FULL_PL,
             )
             .map(::load)
-            .plus(listOf(english, greek, estonian, finnish))
+            .plus(listOf(english, greek, estonian, finnish, polish))
             .forEach { layout ->
                 layout.rows
                     .flatMap { it.keys }
@@ -187,7 +190,7 @@ class ClassicLayoutsTest {
 
     @Test
     fun `every classic bottom row has hacker's keyboard's esc and settings keys`() {
-        listOf(english, greek, estonian, finnish, fnPage).forEach { layout ->
+        listOf(english, greek, estonian, finnish, polish, fnPage).forEach { layout ->
             val bottom = layout.rows.last().keys
             assertEquals(layout.id, KeyDef.Special(KeyCode.ESC), bottom[0].def)
             assertEquals(layout.id, 1.5f, bottom[0].width, 0.001f)
