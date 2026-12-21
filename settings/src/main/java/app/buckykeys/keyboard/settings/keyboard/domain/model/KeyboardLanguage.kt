@@ -13,4 +13,5 @@ public enum class KeyboardLanguage(
     @SerialName("EL") EL("pc_full_el", "compact_el", "pc_hk_el"),
     @SerialName("ET") ET("pc_full_et", "compact_et", "pc_hk_et"),
     @SerialName("FI") FI("pc_full_fi", "compact_fi", "pc_hk_fi"),
+    @SerialName("PL") PL("pc_full_pl", "compact_pl", "pc_hk_pl"),
 }

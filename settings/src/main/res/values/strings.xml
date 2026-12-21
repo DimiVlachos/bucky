@@ -9,6 +9,7 @@
     <string name="settings_language_el">Greek</string>
     <string name="settings_language_et">Estonian</string>
     <string name="settings_language_fi">Finnish</string>
+    <string name="settings_language_pl">Polish</string>
     <string name="settings_language_required">Required: at least one language</string>
     <string name="settings_languages_hint">Swipe the space bar left or right to switch between them. At least one stays on.</string>
     <string name="settings_full_style">Full layout style</string>

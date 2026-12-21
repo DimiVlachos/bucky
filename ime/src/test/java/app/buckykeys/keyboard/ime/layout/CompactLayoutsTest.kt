@@ -16,6 +16,7 @@ class CompactLayoutsTest {
                 BuiltInLayouts.COMPACT_EL,
                 BuiltInLayouts.COMPACT_ET,
                 BuiltInLayouts.COMPACT_FI,
+                BuiltInLayouts.COMPACT_PL,
                 BuiltInLayouts.COMPACT_SYMBOLS,
                 BuiltInLayouts.COMPACT_SYMBOLS_MORE,
                 BuiltInLayouts.COMPACT_NUMERIC,
@@ -32,7 +33,7 @@ class CompactLayoutsTest {
 
     @Test
     fun `every compact page parses`() {
-        assertEquals(7, pages.size)
+        assertEquals(8, pages.size)
     }
 
     @Test
@@ -74,6 +75,9 @@ class CompactLayoutsTest {
         assertEquals(KeyDef.Char("0", "0"), english.char("p").alternates.first())
         val greek = pages.getValue(BuiltInLayouts.COMPACT_EL)
         assertEquals(KeyDef.Char("3", "3"), greek.char("ε").alternates.first())
+        val polish = pages.getValue(BuiltInLayouts.COMPACT_PL)
+        assertEquals(KeyDef.Char("3", "3"), polish.char("e").alternates.first())
+        assertEquals(KeyDef.Char("9", "9"), polish.char("o").alternates.first())
     }
 
     @Test
