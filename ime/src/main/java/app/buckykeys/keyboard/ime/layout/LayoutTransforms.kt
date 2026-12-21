@@ -33,3 +33,32 @@ public fun Layout.withSwitchTarget(from: String, to: String): Layout =
                 )
             },
     )
+
+public fun Layout.withCompactKey(): Layout =
+    copy(
+        rows =
+            rows.map { row ->
+                val spaceIndex = row.keys.indexOfFirst { it.isSpace() }
+                if (spaceIndex < 0 || row.keys[spaceIndex].width <= COMPACT_KEY_WIDTH) {
+                    return@map row
+                }
+                val space = row.keys[spaceIndex]
+                val compactKey =
+                    KeySpec(
+                        KeyDef.LayoutSwitch(BuiltInLayouts.COMPACT_LAYOUT),
+                        DefaultLabels.of(KeyDef.LayoutSwitch(BuiltInLayouts.COMPACT_LAYOUT)),
+                        COMPACT_KEY_WIDTH,
+                    )
+                row.copy(
+                    keys =
+                        row.keys.take(spaceIndex) +
+                            compactKey +
+                            space.copy(width = space.width - COMPACT_KEY_WIDTH) +
+                            row.keys.drop(spaceIndex + 1),
+                )
+            },
+    )
+
+private fun KeySpec.isSpace(): Boolean = def is KeyDef.Char && def.primary == " "
+
+private const val COMPACT_KEY_WIDTH = 1f

@@ -742,7 +742,8 @@ public class KeyboardView(
             BuiltInLayouts.PREVIOUS_LANGUAGE -> switchLanguageLater(target)
             BuiltInLayouts.OTHER_KEYBOARD,
             BuiltInLayouts.SETTINGS,
-            BuiltInLayouts.FULL_LAYOUT -> {
+            BuiltInLayouts.FULL_LAYOUT,
+            BuiltInLayouts.COMPACT_LAYOUT -> {
                 pendingAction = target
                 post(actionRequest)
             }

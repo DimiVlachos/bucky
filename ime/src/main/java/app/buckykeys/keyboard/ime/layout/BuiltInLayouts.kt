@@ -32,6 +32,7 @@ public object BuiltInLayouts {
     public const val OTHER_KEYBOARD: String = "@keyboard"
     public const val SETTINGS: String = "@settings"
     public const val FULL_LAYOUT: String = "@full"
+    public const val COMPACT_LAYOUT: String = "@compact"
 
     public fun load(assets: AssetManager, id: String): Layout = loadOrFallback { read(assets, id) }
 

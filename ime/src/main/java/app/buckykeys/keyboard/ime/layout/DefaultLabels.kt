@@ -13,7 +13,8 @@ internal object DefaultLabels {
                     BuiltInLayouts.PAGE_SYMBOLS -> "?123"
                     BuiltInLayouts.PAGE_LETTERS -> "ABC"
                     BuiltInLayouts.PAGE_SYMBOLS_MORE -> "=\\<"
-                    BuiltInLayouts.OTHER_KEYBOARD -> "⌨"
+                    BuiltInLayouts.OTHER_KEYBOARD,
+                    BuiltInLayouts.COMPACT_LAYOUT -> "⌨"
                     BuiltInLayouts.SETTINGS -> "⚙"
                     BuiltInLayouts.NEXT_LANGUAGE -> "🌐"
                     else -> def.targetId
