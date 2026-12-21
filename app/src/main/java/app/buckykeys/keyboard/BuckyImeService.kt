@@ -15,8 +15,8 @@ import app.buckykeys.keyboard.ime.layout.BuiltInLayouts
 import app.buckykeys.keyboard.ime.layout.FallbackLayout
 import app.buckykeys.keyboard.ime.layout.Layout
 import app.buckykeys.keyboard.ime.layout.withCompactKey
+import app.buckykeys.keyboard.ime.layout.withCompactRows
 import app.buckykeys.keyboard.ime.layout.withExtraRows
-import app.buckykeys.keyboard.ime.layout.withNumberRow
 import app.buckykeys.keyboard.ime.layout.withSwitchTarget
 import app.buckykeys.keyboard.ime.layout.withoutLanguageKey
 import app.buckykeys.keyboard.ime.view.KeyboardActions
@@ -260,7 +260,7 @@ class BuckyImeService : InputMethodService() {
         keyboardView?.previewEnabled = previewAllowed(info)
         val fieldPage = startPageFor(inputType)
         if (profile == Profile.COMPACT) {
-            keyboardView?.showPage(fieldPage)
+            keyboardView?.showCompactFieldPage(fieldPage)
         } else {
             keyboardView?.showFieldPage(fieldPage)
         }
@@ -353,7 +353,8 @@ class BuckyImeService : InputMethodService() {
             }
         val realCompact = compact && languages.all { it.rows.size <= COMPACT_ROWS }
         val numberRow = realCompact && settings.numberRow
-        val shown = if (numberRow) languages.map { it.withNumberRow() } else languages
+        val cliRow = realCompact && settings.cliRow && isLandscape()
+        val shown = languages.map { it.withCompactRows(numberRow, cliRow) }
         val rows = shown.maxOf { it.rows.size }
         return KeyboardView(
             context = this,
@@ -368,7 +369,7 @@ class BuckyImeService : InputMethodService() {
             pages =
                 when {
                     fallback -> emptyMap()
-                    compact -> compactPages(numberRow)
+                    compact -> compactPages(numberRow, cliRow)
                     else -> fullPages()
                 },
             actions = actions,
@@ -405,7 +406,7 @@ class BuckyImeService : InputMethodService() {
         return if (canHandOff()) switchable else switchable.map { it.withKeyboardKeyToFull() }
     }
 
-    private fun compactPages(numberRow: Boolean): Map<String, Layout> {
+    private fun compactPages(numberRow: Boolean, cliRow: Boolean): Map<String, Layout> {
         val handOff = canHandOff()
         return mapOf(
                 BuiltInLayouts.PAGE_SYMBOLS to layouts[BuiltInLayouts.COMPACT_SYMBOLS],
@@ -416,8 +417,8 @@ class BuckyImeService : InputMethodService() {
             .toMap()
             .mapValues { (page, layout) ->
                 val routed = if (handOff) layout else layout.withKeyboardKeyToFull()
-                if (numberRow && page != BuiltInLayouts.PAGE_NUMERIC) routed.withNumberRow()
-                else routed
+                if (page == BuiltInLayouts.PAGE_NUMERIC) routed
+                else routed.withCompactRows(numberRow, cliRow)
             }
     }
 

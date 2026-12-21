@@ -287,4 +287,51 @@ class ExtraRowsTest {
         assertEquals(List(10) { 1f }, rows.first().keys.map { it.width })
         assertEquals(base.rows, rows.drop(1))
     }
+
+    @Test
+    fun `the cli row puts esc, tab, ctrl, the arrows, home and end on top and leaves the other rows`() {
+        val rows = base.withCliRow().rows
+        val row = rows.first().keys
+        assertEquals(
+            listOf(
+                KeyDef.Special(KeyCode.ESC),
+                KeyDef.Special(KeyCode.TAB),
+                KeyDef.Modifier(ModifierKind.CTRL),
+                KeyDef.Special(KeyCode.LEFT),
+                KeyDef.Special(KeyCode.DOWN),
+                KeyDef.Special(KeyCode.UP),
+                KeyDef.Special(KeyCode.RIGHT),
+                KeyDef.Special(KeyCode.HOME),
+                KeyDef.Special(KeyCode.END),
+            ),
+            row.map { it.def },
+        )
+        assertEquals(
+            listOf("Esc", "⇥", "Ctrl", "←", "↓", "↑", "→", "Home", "End"),
+            row.map { it.label },
+        )
+        assertEquals(List(9) { 1f }, row.map { it.width })
+        assertEquals(base.rows.size + 1, rows.size)
+        assertEquals(base.rows, rows.drop(1))
+    }
+
+    @Test
+    fun `compact rows with both on put the cli row above the number row`() {
+        val rows = base.withCompactRows(numberRow = true, cliRow = true).rows
+        assertEquals(base.withNumberRow().withCliRow().rows, rows)
+        assertEquals(KeyDef.Special(KeyCode.ESC), rows[0].keys.first().def)
+        assertEquals(KeyDef.Char("1", "1"), rows[1].keys.first().def)
+        assertEquals(base.rows, rows.drop(2))
+    }
+
+    @Test
+    fun `compact rows with one on add only that row`() {
+        assertEquals(base.withNumberRow(), base.withCompactRows(numberRow = true, cliRow = false))
+        assertEquals(base.withCliRow(), base.withCompactRows(numberRow = false, cliRow = true))
+    }
+
+    @Test
+    fun `compact rows with both off leave the layout as it is`() {
+        assertEquals(base, base.withCompactRows(numberRow = false, cliRow = false))
+    }
 }

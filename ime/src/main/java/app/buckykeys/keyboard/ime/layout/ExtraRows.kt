@@ -23,6 +23,13 @@ public fun Layout.withExtraRows(fKeyRow: Boolean, userKeys: List<String>): Layou
 
 public fun Layout.withNumberRow(): Layout = copy(rows = listOf(numberRow) + rows)
 
+public fun Layout.withCliRow(): Layout = copy(rows = listOf(cliRow) + rows)
+
+public fun Layout.withCompactRows(numberRow: Boolean, cliRow: Boolean): Layout {
+    val withNumbers = if (numberRow) withNumberRow() else this
+    return if (cliRow) withNumbers.withCliRow() else withNumbers
+}
+
 private const val ROW_UNITS = 15f
 public const val MAX_EXTRA_ROW_KEYS: Int = 15
 private const val SPACE_LABEL = "␣"
@@ -64,6 +71,22 @@ private val numberRow: Row =
                 val text = digit.toString()
                 KeySpec(KeyDef.Char(text, text), text)
             },
+    )
+
+private val cliRow: Row =
+    Row(
+        listOf(
+                KeyDef.Special(KeyCode.ESC),
+                KeyDef.Special(KeyCode.TAB),
+                KeyDef.Modifier(ModifierKind.CTRL),
+                KeyDef.Special(KeyCode.LEFT),
+                KeyDef.Special(KeyCode.DOWN),
+                KeyDef.Special(KeyCode.UP),
+                KeyDef.Special(KeyCode.RIGHT),
+                KeyDef.Special(KeyCode.HOME),
+                KeyDef.Special(KeyCode.END),
+            )
+            .map { KeySpec(it, DefaultLabels.of(it)) },
     )
 
 private fun termuxItems(entry: String): List<String> =

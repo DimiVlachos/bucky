@@ -698,9 +698,16 @@ public class KeyboardView(
     }
 
     public fun showFieldPage(fieldPage: String) {
-        val target = fieldPageTarget(page, fieldPage)
+        showPageResettingForPad(fieldPageTarget(page, fieldPage))
+    }
+
+    public fun showCompactFieldPage(fieldPage: String) {
+        showPageResettingForPad(fieldPage)
+    }
+
+    private fun showPageResettingForPad(target: String) {
         // The pad has no modifier keys, so one locked before it could never be turned off there.
-        if (target == BuiltInLayouts.PAGE_NUMERIC && target != page && pageSet.isPage(target)) {
+        if (resetsBeforePage(page, target) && pageSet.isPage(target)) {
             engine.reset()
             removeCallbacks(fnPageSync)
         }

@@ -98,6 +98,15 @@ class KeyboardSettingsViewModelTest {
         }
 
     @Test
+    fun `a cli row change is saved`() =
+        runTest(dispatcher) {
+            val viewModel = viewModel()
+            backgroundScope.launch { viewModel.state.collect {} }
+            viewModel.onCliRowChange(true)
+            assertEquals(true, repository.stored.value.cliRow)
+        }
+
+    @Test
     fun `a failed save sets the error flag instead of crashing`() =
         runTest(dispatcher) {
             val viewModel = viewModel()

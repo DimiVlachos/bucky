@@ -83,6 +83,10 @@ constructor(
         update { it.copy(numberRow = enabled) }
     }
 
+    fun onCliRowChange(enabled: Boolean) {
+        update { it.copy(cliRow = enabled) }
+    }
+
     fun onOutsideTerminalsChange(choice: OutsideTerminals) {
         update { it.copy(outsideTerminals = choice) }
     }

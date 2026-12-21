@@ -126,4 +126,22 @@ class PageSetTest {
             fieldPageTarget(BuiltInLayouts.PAGE_FN, BuiltInLayouts.PAGE_LETTERS),
         )
     }
+
+    @Test
+    fun `the engine resets when the number pad opens from another page`() {
+        listOf(BuiltInLayouts.PAGE_LETTERS, BuiltInLayouts.PAGE_SYMBOLS, BuiltInLayouts.PAGE_FN)
+            .forEach { assertTrue(resetsBeforePage(it, BuiltInLayouts.PAGE_NUMERIC)) }
+    }
+
+    @Test
+    fun `the engine keeps its state when the number pad is already open`() {
+        assertFalse(
+            resetsBeforePage(BuiltInLayouts.PAGE_NUMERIC, BuiltInLayouts.PAGE_NUMERIC),
+        )
+    }
+
+    @Test
+    fun `the engine keeps its state when the letters open from the symbols`() {
+        assertFalse(resetsBeforePage(BuiltInLayouts.PAGE_SYMBOLS, BuiltInLayouts.PAGE_LETTERS))
+    }
 }
