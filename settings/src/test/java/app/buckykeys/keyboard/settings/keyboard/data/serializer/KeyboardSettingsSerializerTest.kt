@@ -45,6 +45,12 @@ class KeyboardSettingsSerializerTest {
     }
 
     @Test
+    fun `a file without the cli row decodes it as off`() {
+        assertEquals(false, read("""{ "rowHeightDp": 40 }""").cliRow)
+        assertEquals(true, read("""{ "cliRow": true }""").cliRow)
+    }
+
+    @Test
     fun `fields from a newer version are ignored`() {
         assertEquals(defaults, read("""{ "someFutureSetting": true }"""))
     }

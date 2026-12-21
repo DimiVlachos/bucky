@@ -209,6 +209,7 @@ class KeyboardSettingsTest {
         val defaults = KeyboardSettings.defaults(systemLanguage = "en")
         assertEquals(false, defaults.fKeyRow)
         assertEquals(false, defaults.numberRow)
+        assertEquals(false, defaults.cliRow)
         assertEquals(emptyList<String>(), defaults.extraRow)
     }
 }

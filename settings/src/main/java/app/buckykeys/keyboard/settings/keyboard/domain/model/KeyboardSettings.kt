@@ -15,6 +15,7 @@ public data class KeyboardSettings(
     val fnToggles: Boolean = false,
     val fKeyRow: Boolean = false,
     val numberRow: Boolean = false,
+    val cliRow: Boolean = false,
     val extraRow: List<String> = emptyList(),
     val outsideTerminals: OutsideTerminals = OutsideTerminals.COMPACT,
     val autoCapitalize: Boolean = true,
