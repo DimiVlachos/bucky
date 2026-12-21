@@ -205,6 +205,7 @@ private fun KeyboardLanguage.labelRes(): Int =
         KeyboardLanguage.EL -> R.string.settings_language_el
         KeyboardLanguage.ET -> R.string.settings_language_et
         KeyboardLanguage.FI -> R.string.settings_language_fi
+        KeyboardLanguage.PL -> R.string.settings_language_pl
     }
 
 @Preview

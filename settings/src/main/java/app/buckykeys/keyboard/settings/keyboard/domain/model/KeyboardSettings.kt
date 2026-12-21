@@ -80,6 +80,7 @@ public data class KeyboardSettings(
                         "el" -> listOf(KeyboardLanguage.EN_US, KeyboardLanguage.EL)
                         "et" -> listOf(KeyboardLanguage.EN_US, KeyboardLanguage.ET)
                         "fi" -> listOf(KeyboardLanguage.EN_US, KeyboardLanguage.FI)
+                        "pl" -> listOf(KeyboardLanguage.PL)
                         else -> listOf(KeyboardLanguage.EN_US)
                     },
             )

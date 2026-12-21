@@ -54,6 +54,14 @@ class KeyboardSettingsTest {
     }
 
     @Test
+    fun `a polish system defaults to polish alone`() {
+        assertEquals(
+            listOf(KeyboardLanguage.PL),
+            KeyboardSettings.defaults(systemLanguage = "pl").languages,
+        )
+    }
+
+    @Test
     fun `an estonian system adds estonian to the default languages`() {
         assertEquals(
             listOf(KeyboardLanguage.EN_US, KeyboardLanguage.ET),
