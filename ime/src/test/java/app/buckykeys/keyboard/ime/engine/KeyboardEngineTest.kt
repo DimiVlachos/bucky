@@ -1379,6 +1379,14 @@ class KeyboardEngineTest {
     }
 
     @Test
+    fun `tapping the compact key requests the compact layout`() {
+        useRow(KeySpec(KeyDef.LayoutSwitch(BuiltInLayouts.COMPACT_LAYOUT), "⌨"), char("c"))
+        tap("⌨")
+        assertEquals(BuiltInLayouts.COMPACT_LAYOUT, engine.takeSwitchRequest())
+        assertTrue(sink.emitted.isEmpty())
+    }
+
+    @Test
     fun `a key with then types and then requests the switch`() {
         useRow(
             KeySpec(KeyDef.Char(" ", " "), "space", then = BuiltInLayouts.PAGE_LETTERS),

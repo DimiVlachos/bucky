@@ -14,6 +14,7 @@ import app.buckykeys.keyboard.ime.geometry.compactRowHeightPx
 import app.buckykeys.keyboard.ime.layout.BuiltInLayouts
 import app.buckykeys.keyboard.ime.layout.FallbackLayout
 import app.buckykeys.keyboard.ime.layout.Layout
+import app.buckykeys.keyboard.ime.layout.withCompactKey
 import app.buckykeys.keyboard.ime.layout.withExtraRows
 import app.buckykeys.keyboard.ime.layout.withSwitchTarget
 import app.buckykeys.keyboard.ime.layout.withoutLanguageKey
@@ -80,6 +81,8 @@ class BuckyImeService : InputMethodService() {
 
     private var viewProfile: Profile? = null
 
+    private var viewForcedFull = false
+
     private var viewUsedFallback = false
 
     private var profile = Profile.FULL
@@ -103,6 +106,11 @@ class BuckyImeService : InputMethodService() {
             BuiltInLayouts.FULL_LAYOUT -> {
                 forcedFull = true
                 applyProfile(Profile.FULL)
+                configureField(currentInputEditorInfo)
+            }
+            BuiltInLayouts.COMPACT_LAYOUT -> {
+                forcedFull = false
+                applyProfile(Profile.COMPACT)
                 configureField(currentInputEditorInfo)
             }
         }
@@ -301,7 +309,9 @@ class BuckyImeService : InputMethodService() {
     private fun refreshView() {
         if (keyboardView == null) return
         val upToDate =
-            viewSettings?.let { viewKey(it) == viewKey(settings) } == true && profile == viewProfile
+            viewSettings?.let { viewKey(it) == viewKey(settings) } == true &&
+                profile == viewProfile &&
+                forcedFull == viewForcedFull
         if (upToDate && !viewUsedFallback) return
         rebuildView()
     }
@@ -321,6 +331,7 @@ class BuckyImeService : InputMethodService() {
         keyboardView = view
         viewSettings = settings
         viewProfile = profile
+        viewForcedFull = forcedFull
     }
 
     private fun createView(): KeyboardView =
@@ -335,7 +346,7 @@ class BuckyImeService : InputMethodService() {
     private fun keyboardView(compact: Boolean, fallback: Boolean = false): KeyboardView {
         val languages =
             when {
-                fallback -> listOf(FallbackLayout.pcFullEnUs)
+                fallback -> listOf(FallbackLayout.pcFullEnUs.withCompactKeyWhenForced())
                 compact -> compactLanguages()
                 else -> fullLanguages()
             }
@@ -369,14 +380,19 @@ class BuckyImeService : InputMethodService() {
         val style = settings.fullLayoutStyle
         val switchable =
             switchable(settings.languages.map { fullLayoutFor(it, style, layouts::get) })
-        return switchable.map { it.withExtraRows(settings.fKeyRow, settings.extraRow) }
+        return switchable.map {
+            it.withCompactKeyWhenForced().withExtraRows(settings.fKeyRow, settings.extraRow)
+        }
     }
 
     // The Fn page gets the same extra rows, so the keyboard keeps its height when Fn toggles.
     private fun fullPages(): Map<String, Layout> =
         fullPagesFor(settings.fullLayoutStyle, layouts::get).mapValues { (_, page) ->
-            page.withExtraRows(settings.fKeyRow, settings.extraRow)
+            page.withCompactKeyWhenForced().withExtraRows(settings.fKeyRow, settings.extraRow)
         } + numericPage()
+
+    private fun Layout.withCompactKeyWhenForced(): Layout =
+        if (forcedFull) withCompactKey() else this
 
     private fun numericPage(): Map<String, Layout> =
         layouts[BuiltInLayouts.COMPACT_NUMERIC]
