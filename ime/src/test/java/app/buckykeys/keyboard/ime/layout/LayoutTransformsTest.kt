@@ -118,4 +118,46 @@ class LayoutTransformsTest {
         assertEquals(KeyDef.LayoutSwitch(BuiltInLayouts.FULL_LAYOUT), key.def)
         assertEquals("⌨", key.label)
     }
+
+    @Test
+    fun `the compact key goes right before space and takes one unit from it`() {
+        val before = pcFull.rows.last()
+        val after = pcFull.withCompactKey().rows.last()
+        val spaceIndex = before.keys.indexOfFirst { it.def == KeyDef.Char(" ", " ") }
+        assertEquals(before.keys.size + 1, after.keys.size)
+        val key = after.keys[spaceIndex]
+        assertEquals(KeyDef.LayoutSwitch(BuiltInLayouts.COMPACT_LAYOUT), key.def)
+        assertEquals("⌨", key.label)
+        assertEquals(1f, key.width, 0.001f)
+        assertEquals(before.keys[spaceIndex].width - 1f, after.keys[spaceIndex + 1].width, 0.001f)
+        assertEquals(before.keys.take(spaceIndex), after.keys.take(spaceIndex))
+        assertEquals(
+            before.keys.sumOf { it.width.toDouble() },
+            after.keys.sumOf { it.width.toDouble() },
+            0.001,
+        )
+    }
+
+    @Test
+    fun `the compact key leaves rows without a space key untouched`() {
+        assertEquals(pcFull.rows.dropLast(1), pcFull.withCompactKey().rows.dropLast(1))
+    }
+
+    @Test
+    fun `a layout without a space key is unchanged by the compact key`() {
+        val layout =
+            Layout(
+                "t",
+                "T",
+                listOf(
+                    Row(
+                        listOf(
+                            KeySpec(KeyDef.Special(KeyCode.ESC), "Esc"),
+                            KeySpec(KeyDef.Char("a", "A"), "a"),
+                        ),
+                    ),
+                ),
+            )
+        assertEquals(layout, layout.withCompactKey())
+    }
 }
