@@ -41,6 +41,7 @@ internal fun KeyboardSettingsEntry(
             onHapticsChange = viewModel::onHapticsChange,
             onFnTogglesChange = viewModel::onFnTogglesChange,
             onFKeyRowChange = viewModel::onFKeyRowChange,
+            onNumberRowChange = viewModel::onNumberRowChange,
             onOutsideTerminalsChange = viewModel::onOutsideTerminalsChange,
             onAutoCapitalizeChange = viewModel::onAutoCapitalizeChange,
             onDoubleSpacePeriodChange = viewModel::onDoubleSpacePeriodChange,
