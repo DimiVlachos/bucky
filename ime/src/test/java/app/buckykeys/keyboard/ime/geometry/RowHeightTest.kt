@@ -90,4 +90,18 @@ class RowHeightTest {
             ),
         )
     }
+
+    @Test
+    fun `a six row compact keyboard is capped to half the landscape screen divided by six`() {
+        assertEquals(
+            90,
+            compactKeyboardRowHeightPx(
+                chosenPx = 150,
+                fullRows = 5,
+                rows = 6,
+                screenHeightPx = 1080,
+                landscape = true,
+            ),
+        )
+    }
 }

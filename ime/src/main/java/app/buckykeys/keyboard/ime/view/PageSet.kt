@@ -39,3 +39,6 @@ internal fun fieldPageTarget(current: String, fieldPage: String): String =
         current == BuiltInLayouts.PAGE_NUMERIC -> BuiltInLayouts.PAGE_LETTERS
         else -> current
     }
+
+internal fun resetsBeforePage(current: String, target: String): Boolean =
+    target == BuiltInLayouts.PAGE_NUMERIC && target != current
