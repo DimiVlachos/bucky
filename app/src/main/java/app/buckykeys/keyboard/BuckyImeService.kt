@@ -10,12 +10,13 @@ import android.view.inputmethod.EditorInfo
 import app.buckykeys.keyboard.billing.domain.repository.BillingRepository
 import app.buckykeys.keyboard.ime.dispatch.InputDispatcher
 import app.buckykeys.keyboard.ime.geometry.cappedRowHeightPx
-import app.buckykeys.keyboard.ime.geometry.compactRowHeightPx
+import app.buckykeys.keyboard.ime.geometry.compactKeyboardRowHeightPx
 import app.buckykeys.keyboard.ime.layout.BuiltInLayouts
 import app.buckykeys.keyboard.ime.layout.FallbackLayout
 import app.buckykeys.keyboard.ime.layout.Layout
 import app.buckykeys.keyboard.ime.layout.withCompactKey
 import app.buckykeys.keyboard.ime.layout.withExtraRows
+import app.buckykeys.keyboard.ime.layout.withNumberRow
 import app.buckykeys.keyboard.ime.layout.withSwitchTarget
 import app.buckykeys.keyboard.ime.layout.withoutLanguageKey
 import app.buckykeys.keyboard.ime.view.KeyboardActions
@@ -350,24 +351,24 @@ class BuckyImeService : InputMethodService() {
                 compact -> compactLanguages()
                 else -> fullLanguages()
             }
-        val rows = languages.maxOf { it.rows.size }
-        val compactRows = compact && rows <= COMPACT_ROWS
+        val realCompact = compact && languages.all { it.rows.size <= COMPACT_ROWS }
+        val numberRow = realCompact && settings.numberRow
+        val shown = if (numberRow) languages.map { it.withNumberRow() } else languages
+        val rows = shown.maxOf { it.rows.size }
         return KeyboardView(
             context = this,
-            languages = languages,
+            languages = shown,
             initialLanguageIndex = ImeSession.languageIndex,
             languageChangeListener = languageChangeListener,
             sink = dispatcher,
             latencyLogging = BuildConfig.DEBUG,
-            rowHeightPx =
-                if (compactRows) compactRowHeightPx(rowHeightPx(fullRowCount()))
-                else rowHeightPx(rows),
+            rowHeightPx = if (realCompact) compactRowHeightFor(rows) else rowHeightPx(rows),
             haptics = settings.haptics,
             labelScale = settings.labelScalePercent / PERCENT,
             pages =
                 when {
                     fallback -> emptyMap()
-                    compact -> compactPages()
+                    compact -> compactPages(numberRow)
                     else -> fullPages()
                 },
             actions = actions,
@@ -404,7 +405,7 @@ class BuckyImeService : InputMethodService() {
         return if (canHandOff()) switchable else switchable.map { it.withKeyboardKeyToFull() }
     }
 
-    private fun compactPages(): Map<String, Layout> {
+    private fun compactPages(numberRow: Boolean): Map<String, Layout> {
         val handOff = canHandOff()
         return mapOf(
                 BuiltInLayouts.PAGE_SYMBOLS to layouts[BuiltInLayouts.COMPACT_SYMBOLS],
@@ -413,7 +414,11 @@ class BuckyImeService : InputMethodService() {
             )
             .mapNotNull { (page, layout) -> layout?.let { page to it } }
             .toMap()
-            .mapValues { (_, layout) -> if (handOff) layout else layout.withKeyboardKeyToFull() }
+            .mapValues { (page, layout) ->
+                val routed = if (handOff) layout else layout.withKeyboardKeyToFull()
+                if (numberRow && page != BuiltInLayouts.PAGE_NUMERIC) routed.withNumberRow()
+                else routed
+            }
     }
 
     // Without another keyboard ⌨ can't hand off, so a tap shows the full layout instead.
@@ -437,6 +442,15 @@ class BuckyImeService : InputMethodService() {
     private fun rowHeightPx(rows: Int): Int =
         cappedRowHeightPx(
             chosenRowHeightPx(),
+            rows,
+            resources.displayMetrics.heightPixels,
+            isLandscape(),
+        )
+
+    private fun compactRowHeightFor(rows: Int): Int =
+        compactKeyboardRowHeightPx(
+            chosenRowHeightPx(),
+            fullRowCount(),
             rows,
             resources.displayMetrics.heightPixels,
             isLandscape(),

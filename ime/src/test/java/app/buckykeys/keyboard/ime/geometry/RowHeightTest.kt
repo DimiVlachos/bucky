@@ -47,4 +47,47 @@ class RowHeightTest {
             cappedRowHeightPx(chosenPx = 200, rows = 7, screenHeightPx = 1440, landscape = true)
         assertEquals(fullRow * 5 / 4, compactRowHeightPx(fullRow))
     }
+
+    @Test
+    fun `a four row compact keyboard keeps today's compact row height`() {
+        val fullRow = cappedRowHeightPx(150, rows = 5, screenHeightPx = 1080, landscape = true)
+        assertEquals(
+            compactRowHeightPx(fullRow),
+            compactKeyboardRowHeightPx(
+                chosenPx = 150,
+                fullRows = 5,
+                rows = 4,
+                screenHeightPx = 1080,
+                landscape = true,
+            ),
+        )
+    }
+
+    @Test
+    fun `a five row compact keyboard under the cap keeps the compact row height`() {
+        assertEquals(
+            125,
+            compactKeyboardRowHeightPx(
+                chosenPx = 100,
+                fullRows = 5,
+                rows = 5,
+                screenHeightPx = 2400,
+                landscape = false,
+            ),
+        )
+    }
+
+    @Test
+    fun `a five row compact keyboard over the cap is capped to half the landscape screen`() {
+        assertEquals(
+            108,
+            compactKeyboardRowHeightPx(
+                chosenPx = 150,
+                fullRows = 5,
+                rows = 5,
+                screenHeightPx = 1080,
+                landscape = true,
+            ),
+        )
+    }
 }
