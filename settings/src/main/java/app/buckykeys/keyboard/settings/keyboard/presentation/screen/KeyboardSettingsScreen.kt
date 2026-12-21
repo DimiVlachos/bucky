@@ -37,6 +37,7 @@ internal fun KeyboardSettingsScreen(
     onHapticsChange: (Boolean) -> Unit,
     onFnTogglesChange: (Boolean) -> Unit,
     onFKeyRowChange: (Boolean) -> Unit,
+    onNumberRowChange: (Boolean) -> Unit,
     onOutsideTerminalsChange: (OutsideTerminals) -> Unit,
     onAutoCapitalizeChange: (Boolean) -> Unit,
     onDoubleSpacePeriodChange: (Boolean) -> Unit,
@@ -131,6 +132,11 @@ internal fun KeyboardSettingsScreen(
             checked = settings.fKeyRow,
             onCheckedChange = onFKeyRowChange,
         )
+        SwitchRow(
+            text = stringResource(R.string.settings_number_row),
+            checked = settings.numberRow,
+            onCheckedChange = onNumberRowChange,
+        )
         ExtraRowEditor(
             saved = settings.extraRow,
             changed = settings.extraRowChangedBy(extraRowDraft.text),
@@ -202,6 +208,7 @@ private fun KeyboardSettingsScreenPreview() {
         KeyboardSettingsScreen(
             KeyboardSettings.defaults("el"),
             { _, _ -> },
+            {},
             {},
             {},
             {},

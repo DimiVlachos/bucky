@@ -21,6 +21,8 @@ public fun Layout.withExtraRows(fKeyRow: Boolean, userKeys: List<String>): Layou
     return if (extra.isEmpty()) this else copy(rows = extra + rows)
 }
 
+public fun Layout.withNumberRow(): Layout = copy(rows = listOf(numberRow) + rows)
+
 private const val ROW_UNITS = 15f
 public const val MAX_EXTRA_ROW_KEYS: Int = 15
 private const val SPACE_LABEL = "␣"
@@ -53,6 +55,15 @@ private val fKeys: Row =
         KeyCode.entries
             .filter { it.ordinal in KeyCode.F1.ordinal..KeyCode.F12.ordinal }
             .map(KeyDef::Special),
+    )
+
+private val numberRow: Row =
+    Row(
+        "1234567890"
+            .map { digit ->
+                val text = digit.toString()
+                KeySpec(KeyDef.Char(text, text), text)
+            },
     )
 
 private fun termuxItems(entry: String): List<String> =

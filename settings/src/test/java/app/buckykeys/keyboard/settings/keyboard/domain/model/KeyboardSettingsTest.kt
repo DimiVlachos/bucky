@@ -208,6 +208,7 @@ class KeyboardSettingsTest {
     fun `no extra rows by default`() {
         val defaults = KeyboardSettings.defaults(systemLanguage = "en")
         assertEquals(false, defaults.fKeyRow)
+        assertEquals(false, defaults.numberRow)
         assertEquals(emptyList<String>(), defaults.extraRow)
     }
 }

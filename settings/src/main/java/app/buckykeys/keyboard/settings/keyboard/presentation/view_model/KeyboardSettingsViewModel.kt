@@ -79,6 +79,10 @@ constructor(
         update { it.copy(fKeyRow = enabled) }
     }
 
+    fun onNumberRowChange(enabled: Boolean) {
+        update { it.copy(numberRow = enabled) }
+    }
+
     fun onOutsideTerminalsChange(choice: OutsideTerminals) {
         update { it.copy(outsideTerminals = choice) }
     }

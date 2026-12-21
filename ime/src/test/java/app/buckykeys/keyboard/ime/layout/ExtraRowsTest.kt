@@ -276,4 +276,15 @@ class ExtraRowsTest {
             parsed.keys.map { it.def },
         )
     }
+
+    @Test
+    fun `the number row puts ten plain digit keys on top and leaves the other rows`() {
+        val rows = base.withNumberRow().rows
+        val digits = "1234567890".map { it.toString() }
+        assertEquals(base.rows.size + 1, rows.size)
+        assertEquals(digits.map { KeyDef.Char(it, it) }, rows.first().keys.map { it.def })
+        assertEquals(digits, rows.first().keys.map { it.label })
+        assertEquals(List(10) { 1f }, rows.first().keys.map { it.width })
+        assertEquals(base.rows, rows.drop(1))
+    }
 }
